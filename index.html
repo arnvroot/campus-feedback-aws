@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Feedback</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 540px; margin: 40px auto; padding: 0 16px; }
+    label { display: block; margin-top: 12px; font-weight: bold; }
+    input, textarea, button { width: 100%; padding: 8px; margin-top: 6px; box-sizing: border-box; }
+    button { margin-top: 14px; cursor: pointer; }
+    .msg { margin-top: 14px; padding: 10px; border-radius: 4px; }
+    .err { background: #ffe6e6; color: #900; }
+    .ok { background: #e6ffed; color: #064; }
+    .entry { margin-top: 16px; padding: 12px; border: 1px solid #ddd; border-radius: 4px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Campus Feedback</h1>
+  <form id="fbForm" novalidate>
+    <label for="name">Name</label>
+    <input id="name" type="text" maxlength="80" required />
+
+    <label for="email">Email</label>
+    <input id="email" type="email" maxlength="120" required />
+
+    <label for="feedback">Feedback (10–300 chars)</label>
+    <textarea id="feedback" rows="4" minlength="10" maxlength="300" required></textarea>
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <div id="status"></div>
+  <div id="output"></div>
+
+  <script>
+    const form = document.getElementById("fbForm");
+    const statusEl = document.getElementById("status");
+    const outputEl = document.getElementById("output");
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    function showStatus(text, isError) {
+      statusEl.className = "msg " + (isError ? "err" : "ok");
+      statusEl.textContent = text;
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const feedback = document.getElementById("feedback").value.trim();
+
+      if (!name || !email || !feedback) {
+        return showStatus("All fields are required.", true);
+      }
+      if (!emailRegex.test(email)) {
+        return showStatus("Please enter a valid email address.", true);
+      }
+      if (feedback.length < 10 || feedback.length > 300) {
+        return showStatus("Feedback must be between 10 and 300 characters.", true);
+      }
+
+      showStatus("Feedback submitted safely!", false);
+
+      const card = document.createElement("div");
+      card.className = "entry";
+
+      const who = document.createElement("strong");
+      who.textContent = `${name} (${email})`;
+
+      const body = document.createElement("p");
+      body.textContent = feedback;
+
+      card.append(who, body);
+      outputEl.prepend(card);
+      form.reset();
+    });
+  </script>
+</body>
+</html>
